@@ -32,6 +32,7 @@
   --mark-ink: #15191C;
   --hl-green: #D4F3C8;
   --hl-blue: #CDE5FA;
+  --hl-pink: #F9D5E5;
   --band: rgba(9, 15, 17, 0.58);
   --display: "Libre Franklin", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --body: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -57,6 +58,7 @@
     --mark-ink: #FFF6D6;
     --hl-green: rgba(118, 196, 104, 0.34);
     --hl-blue: rgba(104, 160, 232, 0.38);
+    --hl-pink: rgba(232, 118, 170, 0.36);
     --band: rgba(5, 8, 9, 0.62);
     color-scheme: dark;
   }
@@ -74,6 +76,7 @@
   --mark-ink: #FFF6D6;
   --hl-green: rgba(118, 196, 104, 0.34);
   --hl-blue: rgba(104, 160, 232, 0.38);
+  --hl-pink: rgba(232, 118, 170, 0.36);
   --band: rgba(5, 8, 9, 0.62);
   color-scheme: dark;
 }
@@ -530,6 +533,7 @@ footer.site a { color: inherit; }
 mark.hl { color: inherit; background: transparent; border-radius: 2px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 mark.hl[data-c="green"] { background: var(--hl-green); }
 mark.hl[data-c="blue"] { background: var(--hl-blue); }
+mark.hl[data-c="pink"] { background: var(--hl-pink); }
 .hlbar {
   position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 5px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
@@ -537,6 +541,7 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
   -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
 .hlbar[hidden] { display: none; }
+@media (max-width: 420px) { .hlbar { flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 16px); border-radius: 24px; } .hlbar .sep { display: none; } }
 .hlbar button {
   display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 6px 12px;
   border: 0; border-radius: 999px; background: none; color: var(--ink); cursor: pointer; font-weight: 500; white-space: nowrap;
@@ -546,7 +551,49 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
 .sw { display: inline-block; width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); vertical-align: -3px; }
 .sw.green { background: var(--hl-green); }
 .sw.blue { background: var(--hl-blue); }
+.sw.pink { background: var(--hl-pink); }
 .hlbar button[aria-pressed="true"] .sw { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal); }
+/* ---------- phones and tablets: tap a verse to block it ---------- */
+.vb-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.vb-layer div {
+  position: absolute; border-radius: 3px; pointer-events: none;
+  background: rgba(15, 107, 112, 0.2);
+  background: color-mix(in srgb, var(--teal) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--teal);
+}
+.vbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -8px 26px rgba(0,0,0,0.16);
+  padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  font-family: var(--display); font-size: 0.9rem; color: var(--ink);
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+.vbar[hidden] { display: none; }
+.vbar-in { max-width: 520px; margin: 0 auto; }
+.vb-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vb-ref { font-weight: 700; font-size: 1rem; }
+.vb-x { width: 40px; height: 40px; margin-right: -8px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.vb-adj { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 12px; align-items: center; margin: 2px 0 12px; }
+.vb-col { text-align: center; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.vb-row { color: var(--muted); font-weight: 600; }
+.vb-step { display: flex; justify-content: center; }
+.vb-step button {
+  width: 56px; height: 42px; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  font-size: 1.35rem; font-weight: 600; line-height: 1; cursor: pointer; padding: 0;
+}
+.vb-step button:first-child { border-radius: 9px 0 0 9px; }
+.vb-step button:last-child { border-radius: 0 9px 9px 0; border-left: 0; }
+.vb-step button:disabled { color: var(--line); cursor: default; }
+.vb-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.vb-colors button {
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.vb-colors button[hidden] { display: none; }
+.vb-colors [data-vb="erase"] { flex: 1 1 100%; min-height: 40px; }
+@media (hover: none) and (pointer: coarse) { .reader > p[id], .reader > .poem[id] { cursor: pointer; } }
+body.vb-open .toast { bottom: calc(var(--vbh, 240px) + 12px); }
+@media print { .vbar, .vb-layer { display: none !important; } }
 .hl-tools { color: var(--muted); }
 .hl-tools p { margin: 0 0 8px; line-height: 1.4; }
 .hl-tools .hl-count { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -1271,7 +1318,9 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
   /* ---------- highlights ---------- */
   var HLKEY = "visual-zephaniah.highlights.v1";
   var HL = (function () { var d = readJSON(HLKEY); return Array.isArray(d.list) ? d.list : []; })();
-  var COLOR_NAME = { green: "light green", blue: "light blue" };
+  var COLOR_NAME = { green: "light green", blue: "light blue", pink: "light pink" };
+  // phones and tablets (main pointer is a finger) get tap-a-verse blocking; computers are unchanged
+  var touchUI = window.matchMedia ? window.matchMedia("(hover: none) and (pointer: coarse)") : { matches: false };
   function saveHL() { return writeJSON(HLKEY, { list: HL }); }
   function hlFor(n) { return HL.filter(function (h) { return h.ch === n; }); }
   function findHL(id) { for (var i = 0; i < HL.length; i++) if (HL[i].id === id) return HL[i]; return null; }
@@ -1406,12 +1455,14 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
       (all ? '<p class="hl-count">' + plural(here, "highlight") + " in Zephaniah " + currentChapter + (all !== here ? " · " + all + " in all" : "") + "</p>" +
         "<p>" + (here ? '<button type="button" class="linkbtn" data-hl-clear="chapter">Clear this chapter</button>' : "") +
         '<button type="button" class="linkbtn" data-hl-clear="all">Clear all highlights</button></p>' : "") +
-      "<p>Select words in the text, then choose light green or light blue. Tap a highlight to change its color or remove it.</p>";
+      (touchUI.matches
+        ? "<p>Tap a verse to block it. Use \u2212 and + to block more or less, then choose light green, light blue or light pink. Tap a highlight to change its color or remove it.</p>"
+        : "<p>Select words in the text, then choose light green, light blue or light pink. Tap a highlight to change its color or remove it.</p>");
     els.forEach(function (el) { el.innerHTML = (el.closest(".guide-mobile") ? "<h3>Highlights</h3>" : "") + html; });
   }
   function hlReviewHTML() {
     var head = '<section class="hl-review" aria-labelledby="hl-h"><h2 class="sub" id="hl-h">My highlights</h2>';
-    if (!HL.length) return head + '<p class="empty">No highlights yet. In any chapter, select words in the Bible text and choose light green or light blue.</p></section>';
+    if (!HL.length) return head + '<p class="empty">No highlights yet. In any chapter, ' + (touchUI.matches ? "tap a verse" : "select words") + ' in the Bible text and choose light green, light blue or light pink.</p></section>';
     function key(h) { var p = h.parts[0]; return (+(/-b(\d+)$/.exec(p.b) || [0, 0])[1]) * 100000 + p.s; }
     var body = CH.map(function (c) {
       var hs = hlFor(c.num).sort(function (a, b) { return key(a) - key(b); });
@@ -1432,7 +1483,7 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
     setTimeout(function () {
       if (!currentChapter || prefs.hlTip || HL.length) return;
       prefs.hlTip = true; writeJSON(PREF, prefs);
-      showToast("Tip: select words in the text to highlight them.", "Got it", function () {}, 9000);
+      showToast(touchUI.matches ? "Tip: tap a verse to block it for highlighting." : "Tip: select words in the text to highlight them.", "Got it", function () {}, 9000);
     }, 1800);
   }
 
@@ -1441,7 +1492,7 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
   hlbar.className = "hlbar"; hlbar.setAttribute("role", "toolbar"); hlbar.setAttribute("aria-label", "Highlight"); hlbar.hidden = true;
   document.body.appendChild(hlbar);
   var hlMode = null, pressing = false, selTimer = null;
-  function hideBar() { hlMode = null; hlbar.hidden = true; }
+  function hideBar() { hlMode = null; hlbar.hidden = true; clearBlock(); }
   function barRect() {
     if (!hlMode) return null;
     if (hlMode.kind === "new") {
@@ -1463,7 +1514,8 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
   }
   function showBar() {
     var b = '<button type="button" data-hl-color="green"><span class="sw green"></span>Green</button>' +
-            '<button type="button" data-hl-color="blue"><span class="sw blue"></span>Blue</button>';
+            '<button type="button" data-hl-color="blue"><span class="sw blue"></span>Blue</button>' +
+            '<button type="button" data-hl-color="pink"><span class="sw pink"></span>Pink</button>';
     if (hlMode.kind === "edit") {
       var h = findHL(hlMode.id); if (!h) { hideBar(); return; }
       b = b.replace('data-hl-color="' + h.color + '"', 'data-hl-color="' + h.color + '" aria-pressed="true"') +
@@ -1472,13 +1524,15 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
       b += '<span class="sep"></span><button type="button" data-hl-erase>Clear</button>';
     }
     b = b.replace('data-hl-color="green"', 'data-hl-color="green" aria-label="Highlight in light green"')
-         .replace('data-hl-color="blue"', 'data-hl-color="blue" aria-label="Highlight in light blue"');
+         .replace('data-hl-color="blue"', 'data-hl-color="blue" aria-label="Highlight in light blue"')
+         .replace('data-hl-color="pink"', 'data-hl-color="pink" aria-label="Highlight in light pink"');
     hlbar.innerHTML = b;
     placeBar();
   }
   function checkSelection() {
     var parts = selectionParts();
     if (!parts) { if (hlMode && hlMode.kind === "new") hideBar(); return; }
+    clearBlock();
     var sel = window.getSelection();
     hlMode = { kind: "new", parts: parts, rect: sel.getRangeAt(0).getBoundingClientRect() };
     showBar();
@@ -1518,10 +1572,12 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
     if (m) {
       var sel = window.getSelection();
       if (sel && !sel.isCollapsed) return;
+      clearBlock();
       hlMode = { kind: "edit", id: m.getAttribute("data-hl"), el: m };
       showBar();
       return;
     }
+    if (tapVerse(e)) return;
     var clr = e.target.closest && e.target.closest("[data-hl-clear]");
     if (clr) {
       var scope = clr.getAttribute("data-hl-clear");
@@ -1545,7 +1601,210 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
     barRAF = requestAnimationFrame(function () { barRAF = 0; if (hlMode) placeBar(); });
   }, { passive: true });
   window.addEventListener("resize", function () { if (hlMode) placeBar(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hlMode) hideBar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && (hlMode || vb)) hideBar(); });
+
+  /* ---------- phones and tablets: tap a verse to block it, adjust, then highlight ---------- */
+  var vb = null; // { toks: [{b, s, e, v}], i: first word, j: last word }
+  var vlayer = document.createElement("div");
+  vlayer.className = "vb-layer"; vlayer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(vlayer);
+  var vbar = document.createElement("div");
+  vbar.className = "vbar"; vbar.setAttribute("role", "toolbar"); vbar.setAttribute("aria-label", "Block and highlight verses"); vbar.hidden = true;
+  vbar.innerHTML = '<div class="vbar-in">' +
+    '<div class="vb-head"><span class="vb-ref" aria-live="polite"></span><button type="button" class="vb-x" data-vb="close" aria-label="Close">\u00d7</button></div>' +
+    '<div class="vb-adj"><span></span><span class="vb-col">Start</span><span class="vb-col">End</span>' +
+      '<span class="vb-row">Verse</span>' +
+      '<span class="vb-step"><button type="button" data-vb="sv-" aria-label="Remove a verse from the start">\u2212</button><button type="button" data-vb="sv+" aria-label="Add the verse before">+</button></span>' +
+      '<span class="vb-step"><button type="button" data-vb="ev-" aria-label="Remove a verse from the end">\u2212</button><button type="button" data-vb="ev+" aria-label="Add the verse after">+</button></span>' +
+      '<span class="vb-row">Word</span>' +
+      '<span class="vb-step"><button type="button" data-vb="sw-" aria-label="Remove a word from the start">\u2212</button><button type="button" data-vb="sw+" aria-label="Add a word at the start">+</button></span>' +
+      '<span class="vb-step"><button type="button" data-vb="ew-" aria-label="Remove a word from the end">\u2212</button><button type="button" data-vb="ew+" aria-label="Add a word at the end">+</button></span>' +
+    "</div>" +
+    '<div class="vb-colors"><button type="button" data-vb-color="green" aria-label="Highlight in light green"><span class="sw green"></span>Green</button>' +
+      '<button type="button" data-vb-color="blue" aria-label="Highlight in light blue"><span class="sw blue"></span>Blue</button>' +
+      '<button type="button" data-vb-color="pink" aria-label="Highlight in light pink"><span class="sw pink"></span>Pink</button>' +
+      '<button type="button" data-vb="erase" hidden>Clear</button></div>' +
+    "</div>";
+  document.body.appendChild(vbar);
+
+  // every word of the chapter's Bible text, in order, with the verse it belongs to
+  function verseTokens() {
+    var toks = [], verse = 1;
+    hlBlocks().forEach(function (b) {
+      var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null), n, pos = 0;
+      while ((n = w.nextNode())) {
+        var sup = n.parentNode.closest ? n.parentNode.closest("sup.v") : null;
+        if (sup) { var v = parseInt(sup.textContent, 10); if (v) verse = v; }
+        else {
+          var re = /\S+/g, m;
+          while ((m = re.exec(n.data))) toks.push({ b: b, s: pos + m.index, e: pos + m.index + m[0].length, v: verse });
+        }
+        pos += n.data.length;
+      }
+    });
+    return toks;
+  }
+  function vFirst(k) { var t = vb.toks, v = t[k].v; while (k > 0 && t[k - 1].v === v) k--; return k; }
+  function vLast(k) { var t = vb.toks, v = t[k].v; while (k < t.length - 1 && t[k + 1].v === v) k++; return k; }
+  // where the block would be after one press of a button
+  function vbStep(op) {
+    var i = vb.i, j = vb.j, n = vb.toks.length, k;
+    if (op === "sv+") { k = vFirst(i); i = k < i ? k : (i > 0 ? vFirst(i - 1) : i); }
+    else if (op === "sv-") { k = vLast(i) + 1; if (k <= j) i = k; }
+    else if (op === "sw+") { if (i > 0) i--; }
+    else if (op === "sw-") { if (i < j) i++; }
+    else if (op === "ev+") { k = vLast(j); j = k > j ? k : (j < n - 1 ? vLast(j + 1) : j); }
+    else if (op === "ev-") { k = vFirst(j) - 1; if (k >= i) j = k; }
+    else if (op === "ew+") { if (j < n - 1) j++; }
+    else if (op === "ew-") { if (j > i) j--; }
+    return { i: i, j: j };
+  }
+  // the block as highlight parts, one per paragraph or poem
+  function blockParts() {
+    var out = [], cur = null;
+    for (var k = vb.i; k <= vb.j; k++) {
+      var t = vb.toks[k];
+      if (cur && cur.b === t.b) cur.e = t.e;
+      else { cur = { b: t.b, s: t.s, e: t.e }; out.push(cur); }
+    }
+    return out.map(function (p) { return part(p.b, p.s, p.e); });
+  }
+  function rangeFor(block, s, e) {
+    var w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null), n, pos = 0, r = document.createRange(), started = false;
+    while ((n = w.nextNode())) {
+      var len = n.data.length;
+      if (!started && s < pos + len) { r.setStart(n, s - pos); started = true; }
+      if (started && e <= pos + len) { r.setEnd(n, e - pos); return r; }
+      pos += len;
+    }
+    return null;
+  }
+  // one box per line of text, so the shading never doubles up
+  function lineBoxes(list) {
+    var rs = Array.prototype.slice.call(list).filter(function (r) { return r.width > 0.5 && r.height > 0.5; });
+    rs.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    var lines = [];
+    rs.forEach(function (r) {
+      var g = null;
+      for (var x = 0; x < lines.length; x++) {
+        var L = lines[x], ov = Math.min(L.bottom, r.bottom) - Math.max(L.top, r.top);
+        if (ov > 0.5 * Math.min(L.bottom - L.top, r.height)) { g = L; break; }
+      }
+      if (!g) { lines.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); return; }
+      g.left = Math.min(g.left, r.left); g.right = Math.max(g.right, r.right);
+      if (r.height > g.bottom - g.top) { g.top = r.top; g.bottom = r.bottom; }
+    });
+    return lines;
+  }
+  function drawBlock() {
+    if (!vb) { vlayer.innerHTML = ""; return; }
+    var sx = window.pageXOffset || 0, sy = window.pageYOffset || 0, html = "", top = Infinity, bottom = -Infinity;
+    blockParts().forEach(function (p) {
+      var r = rangeFor(document.getElementById(p.b), p.s, p.e);
+      if (!r) return;
+      lineBoxes(r.getClientRects()).forEach(function (b) {
+        top = Math.min(top, b.top); bottom = Math.max(bottom, b.bottom);
+        html += '<div style="left:' + Math.round(b.left + sx - 1) + "px;top:" + Math.round(b.top + sy) + "px;width:" +
+          Math.round(b.right - b.left + 2) + "px;height:" + Math.round(b.bottom - b.top) + 'px"></div>';
+      });
+    });
+    vlayer.innerHTML = html;
+    vb.top = top + sy; vb.bottom = bottom + sy;
+  }
+  function updateBar() {
+    var t = vb.toks, a = t[vb.i].v, z = t[vb.j].v;
+    vbar.querySelector(".vb-ref").textContent = "Zephaniah " + currentChapter + ":" + a + (z !== a ? "\u2013" + z : "");
+    vbar.querySelectorAll("[data-vb]").forEach(function (b) {
+      var op = b.getAttribute("data-vb");
+      if (op.length !== 3) return;
+      var r = vbStep(op);
+      b.disabled = r.i === vb.i && r.j === vb.j;
+    });
+    vbar.querySelector('[data-vb="erase"]').hidden = !overlapsAny(blockParts());
+  }
+  // keep the changed edge of the block in view, above the bar
+  function keepVisible(edge) {
+    if (!vb || vb.top === Infinity) return;
+    var sy = window.pageYOffset || 0, top = vb.top - sy, bottom = vb.bottom - sy;
+    var hi = 70, lo = window.innerHeight - vbar.offsetHeight - 12, dy = 0;
+    if (edge === "start") { if (top < hi) dy = top - hi; else if (top > lo) dy = top - lo + 40; }
+    else if (edge === "end") { if (bottom > lo) dy = bottom - lo; else if (bottom < hi) dy = bottom - hi - 40; }
+    else if (bottom > lo) dy = Math.min(bottom - lo, top - hi);
+    if (Math.abs(dy) > 1) window.scrollBy(0, Math.round(dy));
+  }
+  function openBlock(toks, k) {
+    hideBar();
+    vb = { toks: toks, i: 0, j: 0 };
+    vb.i = vFirst(k); vb.j = vLast(k);
+    vbar.hidden = false;
+    document.body.style.paddingBottom = vbar.offsetHeight + "px";
+    document.body.style.setProperty("--vbh", vbar.offsetHeight + "px");
+    document.body.classList.add("vb-open");
+    drawBlock(); updateBar(); keepVisible();
+  }
+  function clearBlock() {
+    if (!vb) return;
+    vb = null; vlayer.innerHTML = ""; vbar.hidden = true;
+    document.body.style.paddingBottom = "";
+    document.body.classList.remove("vb-open");
+  }
+  function caretOffset(x, y, block) {
+    var node = null, off = 0;
+    if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; off = r.startOffset; } }
+    else if (document.caretPositionFromPoint) { var p = document.caretPositionFromPoint(x, y); if (p) { node = p.offsetNode; off = p.offset; } }
+    if (!node || !block.contains(node)) return -1;
+    return prefixLen(block, node, off);
+  }
+  // a tap on the Bible text blocks that whole verse; a tap inside the block lets it go
+  function tapVerse(e) {
+    if (!touchUI.matches || !currentChapter || !e.target.closest) return false;
+    var block = e.target.closest(".reader > p[id], .reader > .poem[id]");
+    if (!block || e.target.closest("a, button, input, textarea, label")) return false;
+    var sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return false;
+    var pos = caretOffset(e.clientX, e.clientY, block);
+    var toks = verseTokens(), k = -1, x;
+    if (pos >= 0) {
+      for (x = 0; x < toks.length; x++) if (toks[x].b === block && toks[x].s <= pos && pos <= toks[x].e) { k = x; break; }
+      if (k < 0) for (x = 0; x < toks.length; x++) if (toks[x].b === block && toks[x].s > pos) { k = x; break; }
+    }
+    if (k < 0) {
+      var sup = e.target.closest("sup.v"), v = sup ? parseInt(sup.textContent, 10) : 0;
+      for (x = 0; x < toks.length; x++) if (toks[x].b === block && (!v || toks[x].v === v)) { k = x; break; }
+    }
+    if (k < 0) return false;
+    if (vb && vb.toks.length === toks.length && k >= vb.i && k <= vb.j) { clearBlock(); return true; }
+    openBlock(toks, k);
+    return true;
+  }
+  vbar.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || !vb || b.disabled) return;
+    var op = b.getAttribute("data-vb"), c = b.getAttribute("data-vb-color"), parts;
+    if (c) { parts = blockParts(); clearBlock(); addHL(parts, c); return; }
+    if (op === "close") { clearBlock(); return; }
+    if (op === "erase") {
+      parts = blockParts();
+      var before = JSON.stringify(HL);
+      clearBlock(); cutOut(parts); saveHL(); applyHL();
+      showToast("Highlight cleared from the blocked words.", "Undo", function () { HL = JSON.parse(before); saveHL(); refreshView(); }, 7000);
+      return;
+    }
+    var r = vbStep(op);
+    vb.i = r.i; vb.j = r.j;
+    drawBlock(); updateBar(); keepVisible(op.charAt(0) === "s" ? "start" : "end");
+  });
+  // a tap anywhere else lets the block go
+  document.addEventListener("click", function (e) {
+    if (!vb || vbar.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".reader > p[id], .reader > .poem[id]")) return;
+    clearBlock();
+  });
+  // redraw when the text moves (turning the phone, opening the chapter guide)
+  var vbRedraw = 0;
+  function redrawSoon() { if (!vb || vbRedraw) return; vbRedraw = requestAnimationFrame(function () { vbRedraw = 0; if (vb) drawBlock(); }); }
+  window.addEventListener("resize", redrawSoon);
+  if (window.ResizeObserver) new ResizeObserver(redrawSoon).observe(main);
 
   /* ---------- toast ---------- */
   var toastTimer = null;
@@ -1561,22 +1820,12 @@ mark.hl[data-c="blue"] { background: var(--hl-blue); }
 
   /* ---------- offline app (service worker) ---------- */
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !IN_FRAME) {
-    var hadController = !!navigator.serviceWorker.controller, updating = false;
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-      if (hadController && updating) location.reload();
-    });
     window.addEventListener("load", function () {
+      // New versions take over by themselves, and pages come fresh from the site when online,
+      // so the next time the app is opened it is up to date. An older worker still waiting
+      // for permission is told to take over now.
       navigator.serviceWorker.register("sw.js").then(function (reg) {
-        function offer(worker) {
-          showToast("A new version of Visual Zephaniah is ready.", "Update", function () { updating = true; worker.postMessage("skipWaiting"); });
-        }
-        if (reg.waiting && hadController) offer(reg.waiting);
-        reg.addEventListener("updatefound", function () {
-          var nw = reg.installing; if (!nw) return;
-          nw.addEventListener("statechange", function () {
-            if (nw.state === "installed" && navigator.serviceWorker.controller) offer(nw);
-          });
-        });
+        if (reg.waiting) reg.waiting.postMessage("skipWaiting");
       }).catch(function () {});
       if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().catch(function () {}); }
     });
